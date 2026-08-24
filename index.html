@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portafolio de Actividades | Licdo. Wilfredy Núñez</title>
+    <meta name="description" content="Portafolio de Actividades del Componente Docente. Presentación de Infografía Interactiva de Evaluación y Mapa Conceptual de Planificación. Profesora: Dra. Zorangel Aponte.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-card: rgba(17, 24, 39, 0.7);
+            --border-card: rgba(255, 255, 255, 0.1);
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.4);
+            --accent-cyan: #06b6d4;
+            --accent-emerald: #10b981;
+            --accent-purple: #8b5cf6;
+            --accent-amber: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .font-display {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Ambient Background Glowing Orbs */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.35;
+            animation: floatOrb 20s infinite ease-in-out alternate;
+        }
+
+        .orb-1 {
+            top: -10%;
+            left: 10%;
+            width: 45vw;
+            height: 45vw;
+            background: radial-gradient(circle, #3b82f6, #06b6d4);
+        }
+
+        .orb-2 {
+            bottom: -15%;
+            right: 5%;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, #8b5cf6, #10b981);
+            animation-delay: -7s;
+        }
+
+        .orb-3 {
+            top: 40%;
+            left: 30%;
+            width: 30vw;
+            height: 30vw;
+            background: radial-gradient(circle, #ec4899, #3b82f6);
+            animation-delay: -12s;
+            opacity: 0.2;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, 30px) scale(1.08); }
+            100% { transform: translate(-30px, 50px) scale(0.95); }
+        }
+
+        /* Subtle Grid Pattern Overlay */
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+            background-size: 32px 32px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Layout Container */
+        .wrapper {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        /* Top Navigation Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 2rem;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-card);
+            border-radius: 20px;
+            margin-bottom: 3rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--accent-cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: white;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.01em;
+        }
+
+        .brand-subtitle {
+            font-size: 0.825rem;
+            color: var(--text-muted);
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            background: rgba(59, 130, 246, 0.12);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #60a5fa;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .header-badge i {
+            font-size: 0.75rem;
+            color: var(--accent-cyan);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            max-width: 850px;
+            margin: 0 auto 4rem;
+            position: relative;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.4rem 1.2rem;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, rgba(6, 182, 212, 0.15), rgba(139, 92, 246, 0.15));
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            color: var(--accent-cyan);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .hero-title {
+            font-size: 3.2rem;
+            font-weight: 900;
+            line-height: 1.15;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-title span {
+            background: linear-gradient(135deg, #60a5fa 0%, #38bdf8 50%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-description {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-bottom: 2.5rem;
+        }
+
+        /* Academic Info Cards Bar */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 3.5rem;
+        }
+
+        .info-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-card);
+            border-radius: 18px;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .info-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(59, 130, 246, 0.4);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .info-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .info-avatar.participant {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(6, 182, 212, 0.2));
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .info-avatar.professor {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.2));
+            color: #c084fc;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .info-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .info-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Activities Section Header */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title i {
+            color: var(--accent-cyan);
+        }
+
+        /* Cards Grid */
+        .activities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .activity-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-card);
+            border-radius: 24px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .activity-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, transparent);
+            transition: all 0.4s ease;
+        }
+
+        .activity-card.infografia::before {
+            background: linear-gradient(90deg, #06b6d4, #3b82f6);
+        }
+
+        .activity-card.mapa::before {
+            background: linear-gradient(90deg, #10b981, #8b5cf6);
+        }
+
+        .activity-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+        }
+
+        .card-badge-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-type-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 0.35rem 0.9rem;
+            border-radius: 9999px;
+        }
+
+        .infografia .card-type-badge {
+            background: rgba(6, 182, 212, 0.15);
+            color: #38bdf8;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+
+        .mapa .card-type-badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .card-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .infografia .card-icon {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(59, 130, 246, 0.2));
+            color: #38bdf8;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+
+        .mapa .card-icon {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(139, 92, 246, 0.2));
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.75rem;
+            line-height: 1.25;
+        }
+
+        .card-description {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.65;
+            margin-bottom: 1.75rem;
+        }
+
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .tag-item {
+            font-size: 0.78rem;
+            padding: 0.25rem 0.7rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.85rem;
+            margin-top: auto;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            padding: 0.85rem 1.4rem;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            outline: none;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary), #2563eb);
+            color: white;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.5);
+        }
+
+        .btn-preview {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .btn-preview:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        /* Summary / Value Proposition Banner */
+        .value-banner {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8));
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-card);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2rem;
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .banner-item {
+            padding: 1rem;
+        }
+
+        .banner-icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .banner-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1;
+            margin-bottom: 0.4rem;
+        }
+
+        .banner-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+            border-top: 1px solid var(--border-card);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        footer strong {
+            color: var(--text-main);
+        }
+
+        /* Interactive Modal Viewer */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 7, 18, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 1.5rem;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-container {
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+            background: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-overlay.active .modal-container {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 1rem 1.5rem;
+            background: rgba(15, 23, 42, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .modal-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .modal-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .close-modal-btn {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+        }
+
+        .close-modal-btn:hover {
+            background: rgba(239, 68, 68, 0.4);
+            color: white;
+        }
+
+        .modal-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #111827;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.2rem;
+            }
+            .activities-grid {
+                grid-template-columns: 1fr;
+            }
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            .brand {
+                flex-direction: column;
+            }
+            .card-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Glowing Orbs Background -->
+    <div class="ambient-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+    
+    <div class="grid-overlay"></div>
+
+    <div class="wrapper">
+        <!-- Top Navigation Header -->
+        <header>
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h2 class="brand-title font-display">Portafolio Académico</h2>
+                    <p class="brand-subtitle">Componente Docente Universitario</p>
+                </div>
+            </div>
+            <div class="header-badge">
+                <i class="fa-solid fa-award"></i>
+                <span>Edición 2026</span>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-tag font-display">
+                <i class="fa-solid fa-book-bookmark"></i>
+                <span>Actividades Pedagógicas</span>
+            </div>
+            <h1 class="hero-title font-display">
+                PORTAFOLIO DE <span>ACTIVIDADES</span>
+            </h1>
+            <p class="hero-description">
+                Espacio interactivo dedicado a la exhibición de recursos teóricos y metodológicos sobre el proceso de enseñanza, evaluación cuali-cuantitativa y planificación didáctica avanzada.
+            </p>
+        </section>
+
+        <!-- Academic Info Cards -->
+        <section class="info-grid">
+            <div class="info-card">
+                <div class="info-avatar participant">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div>
+                    <div class="info-label">Participante</div>
+                    <div class="info-name">Licdo. Wilfredy Núñez</div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-avatar professor">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+                <div>
+                    <div class="info-label">Profesora / Facilitadora</div>
+                    <div class="info-name">Dra. Zorangel Aponte</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activities Section Header -->
+        <div class="section-header">
+            <h2 class="section-title font-display">
+                <i class="fa-solid fa-cubes-stacked"></i>
+                Módulos de Aprendizaje
+            </h2>
+        </div>
+
+        <!-- Activities Grid -->
+        <section class="activities-grid">
+            <!-- Card 1: Infografía -->
+            <article class="activity-card infografia">
+                <div>
+                    <div class="card-badge-row">
+                        <span class="card-type-badge">Infografía Interactiva</span>
+                        <i class="fa-solid fa-diagram-project" style="color: var(--accent-cyan); font-size: 1.2rem;"></i>
+                    </div>
+
+                    <div class="card-icon">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+
+                    <h3 class="card-title font-display">El Proceso de Evaluación</h3>
+                    
+                    <p class="card-description">
+                        Representación interactiva de las cuatro fases clave del proceso evaluativo: Diagnóstico, Regulación Didáctica, Análisis y Toma de Decisiones Pedagógicas.
+                    </p>
+
+                    <div class="card-tags">
+                        <span class="tag-item"><i class="fa-solid fa-check"></i> Diagnóstico</span>
+                        <span class="tag-item"><i class="fa-solid fa-sliders"></i> Regulación</span>
+                        <span class="tag-item"><i class="fa-solid fa-magnifying-glass-chart"></i> Análisis</span>
+                        <span class="tag-item"><i class="fa-solid fa-scale-balanced"></i> Decisiones</span>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <a href="./infografia/" class="btn btn-primary">
+                        <span>Explorar Infografía</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    <button class="btn btn-preview" onclick="openPreview('./infografia/', 'Infografía: El Proceso de Evaluación')">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>Vista Previa</span>
+                    </button>
+                </div>
+            </article>
+
+            <!-- Card 2: Mapa Conceptual -->
+            <article class="activity-card mapa">
+                <div>
+                    <div class="card-badge-row">
+                        <span class="card-type-badge">Mapa Conceptual</span>
+                        <i class="fa-solid fa-network-wired" style="color: var(--accent-emerald); font-size: 1.2rem;"></i>
+                    </div>
+
+                    <div class="card-icon">
+                        <i class="fa-solid fa-sitemap"></i>
+                    </div>
+
+                    <h3 class="card-title font-display">Planificación del Aprendizaje</h3>
+
+                    <p class="card-description">
+                        Esquema conceptual dinámico que integra componentes curriculares, taxonomías de objetivos, competencias formativas y estrategias de enseñanza efectiva.
+                    </p>
+
+                    <div class="card-tags">
+                        <span class="tag-item"><i class="fa-solid fa-compass-drafting"></i> Diseño Curricular</span>
+                        <span class="tag-item"><i class="fa-solid fa-bullseye"></i> Competencias</span>
+                        <span class="tag-item"><i class="fa-solid fa-lightbulb"></i> Estrategias</span>
+                        <span class="tag-item"><i class="fa-solid fa-layer-group"></i> Recursos</span>
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <a href="./mapa/" class="btn btn-primary">
+                        <span>Explorar Mapa</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    <button class="btn btn-preview" onclick="openPreview('./mapa/', 'Mapa Conceptual: Planificación del Aprendizaje')">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>Vista Previa</span>
+                    </button>
+                </div>
+            </article>
+        </section>
+
+        <!-- Feature Value Banner -->
+        <section class="value-banner">
+            <div class="banner-item">
+                <div class="banner-icon"><i class="fa-solid fa-laptop-code"></i></div>
+                <div class="banner-number font-display">100%</div>
+                <div class="banner-text">Interactivo & Canvas Dynamic</div>
+            </div>
+            <div class="banner-item">
+                <div class="banner-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                <div class="banner-number font-display">Adaptive</div>
+                <div class="banner-text">Diseño Responsive Multidispositivo</div>
+            </div>
+            <div class="banner-item">
+                <div class="banner-icon"><i class="fa-solid fa-certificate"></i></div>
+                <div class="banner-number font-display">Excelencia</div>
+                <div class="banner-text">Componente Docente Universitario</div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p><strong>PORTAFOLIO DE ACTIVIDADES ACADÉMICAS</strong></p>
+            <p>Participante: <strong>Licdo. Wilfredy Núñez</strong> | Componente Docente</p>
+            <p>Profesora: <strong>Dra. Zorangel Aponte</strong></p>
+            <p style="margin-top: 0.5rem; font-size: 0.8rem; color: #64748b;">&copy; 2026 Todos los derechos reservados.</p>
+        </footer>
+    </div>
+
+    <!-- Live Preview Modal -->
+    <div id="previewModal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title font-display">
+                    <i class="fa-solid fa-window-maximize" style="color: var(--primary);"></i>
+                    <span id="modalTitleText">Vista Previa</span>
+                </div>
+                <div class="modal-actions">
+                    <a id="modalExternalLink" href="#" target="_blank" class="modal-btn">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        <span>Abrir Completo</span>
+                    </a>
+                    <button class="close-modal-btn" onclick="closePreview()">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <iframe id="previewIframe" class="modal-iframe" src="about:blank"></iframe>
+        </div>
+    </div>
+
+    <script>
+        function openPreview(url, title) {
+            const modal = document.getElementById('previewModal');
+            const iframe = document.getElementById('previewIframe');
+            const titleText = document.getElementById('modalTitleText');
+            const externalLink = document.getElementById('modalExternalLink');
+
+            titleText.textContent = title;
+            externalLink.href = url;
+            iframe.src = url;
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePreview() {
+            const modal = document.getElementById('previewModal');
+            const iframe = document.getElementById('previewIframe');
+
+            modal.classList.remove('active');
+            iframe.src = 'about:blank';
+            document.body.style.overflow = '';
+        }
+
+        // Close modal on Escape key press
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closePreview();
+        });
+    </script>
+
+</body>
+</html>

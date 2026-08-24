@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infografía Interactiva - El Proceso de Evaluación</title>
+    <style>
+        :root {
+            --canvas-bg: #111827;
+            --node-core: #06b6d4;
+            --fase1: #3b82f6;
+            --fase2: #10b981;
+            --fase3: #f59e0b;
+            --fase4: #8b5cf6;
+            --text-light: #f3f4f6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--canvas-bg);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 30px 15px 15px 15px;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #06b6d4, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #9ca3af;
+            font-size: 1rem;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            flex-grow: 1;
+            justify-content: center;
+        }
+
+        .core-node {
+            background: rgba(6, 182, 212, 0.15);
+            border: 2px solid var(--node-core);
+            color: #e0f7fa;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.3);
+            text-align: center;
+            z-index: 5;
+        }
+
+        .grid-fases {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            width: 100%;
+            z-index: 5;
+        }
+
+        @media (max-width: 900px) {
+            .grid-fases { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 550px) {
+            .grid-fases { grid-template-columns: 1fr; }
+        }
+
+        .card-fase {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 25px 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .card-fase::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 5px;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .f1::before { background: var(--fase1); }
+        .f2::before { background: var(--fase2); }
+        .f3::before { background: var(--fase3); }
+        .f4::before { background: var(--fase4); }
+
+        .card-fase:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .f1:hover { box-shadow: 0 15px 30px rgba(59, 130, 246, 0.2); border-color: var(--fase1); }
+        .f2:hover { box-shadow: 0 15px 30px rgba(16, 185, 129, 0.2); border-color: var(--fase2); }
+        .f3:hover { box-shadow: 0 15px 30px rgba(245, 158, 11, 0.2); border-color: var(--fase3); }
+        .f4:hover { box-shadow: 0 15px 30px rgba(139, 92, 246, 0.2); border-color: var(--fase4); }
+
+        .icon-wrapper {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+        }
+
+        .card-fase h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .f1 h3 { color: #93c5fd; }
+        .f2 h3 { color: #6ee7b7; }
+        .f3 h3 { color: #fde047; }
+        .f4 h3 { color: #c4b5fd; }
+
+        .card-fase p {
+            color: #9ca3af;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .action-btn {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.08);
+            color: #e5e7eb;
+            transition: background 0.3s;
+        }
+
+        .card-fase:hover .action-btn {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Modales */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 11, 15, 0.8);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-view {
+            background: #1f2937;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 35px;
+            width: 90%;
+            max-width: 480px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        .overlay.active .modal-view {
+            transform: scale(1);
+        }
+
+        .close-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #9ca3af;
+            transition: color 0.2s;
+        }
+
+        .close-icon:hover { color: #ffffff; }
+
+        .modal-view h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .badge-item {
+            background: rgba(255, 255, 255, 0.04);
+            border-left: 4px solid transparent;
+            padding: 14px;
+            border-radius: 4px 12px 12px 4px;
+        }
+
+        .m1 .badge-item { border-left-color: var(--fase1); }
+        .m2 .badge-item { border-left-color: var(--fase2); }
+        .m3 .badge-item { border-left-color: var(--fase3); }
+        .m4 .badge-item { border-left-color: var(--fase4); }
+
+        .badge-item strong {
+            display: block;
+            font-size: 1rem;
+            margin-bottom: 4px;
+            color: #fff;
+        }
+
+        .badge-item span {
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+
+        /* Footer Institucional */
+        footer {
+            width: 100%;
+            text-align: center;
+            padding-top: 20px;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.85rem;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+        
+        footer .author {
+            color: #9ca3af;
+            font-weight: 600;
+        }
+
+        footer .professor {
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+    <a href="../" style="position: fixed; top: 16px; left: 16px; z-index: 9999; display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #f8fafc; text-decoration: none; font-family: system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 600; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5); transition: all 0.3s ease;" onmouseover="this.style.background='rgba(59, 130, 246, 0.9)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.background='rgba(15, 23, 42, 0.85)'; this.style.transform='translateY(0)'">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span>Volver al Portafolio</span>
+    </a>
+
+    <div class="header">
+        <h1>Evaluación de los Aprendizajes</h1>
+        <p>Estructura modular interactiva del proceso pedagógico integral.</p>
+    </div>
+
+    <div class="canvas-container">
+        <div class="core-node">Proceso General</div>
+
+        <div class="grid-fases">
+            <div class="card-fase f1" onclick="toggleModal('m1', true)">
+                <div class="icon-wrapper">🎯</div>
+                <h3>1. Planificación</h3>
+                <p>¿Qué y cómo evaluar?</p>
+                <div class="action-btn">Desplegar conceptos</div>
+            </div>
+
+            <div class="card-fase f2" onclick="toggleModal('m2', true)">
+                <div class="icon-wrapper">📂</div>
+                <h3>2. Recolección</h3>
+                <p>¿Con qué herramientas?</p>
+                <div class="action-btn">Desplegar conceptos</div>
+            </div>
+
+            <div class="card-fase f3" onclick="toggleModal('m3', true)">
+                <div class="icon-wrapper">📊</div>
+                <h3>3. Análisis</h3>
+                <p>¿Qué dicen los datos?</p>
+                <div class="action-btn">Desplegar conceptos</div>
+            </div>
+
+            <div class="card-fase f4" onclick="toggleModal('m4', true)">
+                <div class="icon-wrapper">💬</div>
+                <h3>4. Decisiones</h3>
+                <p>¿Qué hacemos ahora?</p>
+                <div class="action-btn">Desplegar conceptos</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALES -->
+    <div id="m1" class="overlay" onclick="toggleModal('m1', false)">
+        <div class="modal-view m1" onclick="event.stopPropagation()">
+            <span class="close-icon" onclick="toggleModal('m1', false)">&times;</span>
+            <h2 style="color: #60a5fa;">🎯 1. Planificación</h2>
+            <div class="badge-list">
+                <div class="badge-item"><strong>Objetivos</strong><span>Metas de aprendizaje y competencias requeridas.</span></div>
+                <div class="badge-item"><strong>Criterios</strong><span>Reglas claras y parámetros de éxito observables.</span></div>
+                <div class="badge-item"><strong>Instrumentos</strong><span>Rúbricas, listas de cotejo y matrices de evaluación.</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="m2" class="overlay" onclick="toggleModal('m2', false)">
+        <div class="modal-view m2" onclick="event.stopPropagation()">
+            <span class="close-icon" onclick="toggleModal('m2', false)">&times;</span>
+            <h2 style="color: #34d399;">📂 2. Recolección</h2>
+            <div class="badge-list">
+                <div class="badge-item"><strong>Observación</strong><span>Evidencias de actitudes y ejecuciones técnicas directas.</span></div>
+                <div class="badge-item"><strong>Evidencias</strong><span>Portafolios dinámicos, ensayos y proyectos aplicados.</span></div>
+                <div class="badge-item"><strong>Pruebas</strong><span>Reactivos teóricos y simulaciones prácticas de campo.</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="m3" class="overlay" onclick="toggleModal('m3', false)">
+        <div class="modal-view m3" onclick="event.stopPropagation()">
+            <span class="close-icon" onclick="toggleModal('m3', false)">&times;</span>
+            <h2 style="color: #fbbf24;">📊 3. Análisis</h2>
+            <div class="badge-list">
+                <div class="badge-item"><strong>Diagnóstico</strong><span>Detección del nivel base y saberes previos grupales.</span></div>
+                <div class="badge-item"><strong>Regulación</strong><span>Modificación de la didáctica según errores comunes identificados.</span></div>
+                <div class="badge-item"><strong>Resultados</strong><span>Mapeo cuantitativo y cualitativo de competencias logradas.</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="m4" class="overlay" onclick="toggleModal('m4', false)">
+        <div class="modal-view m4" onclick="event.stopPropagation()">
+            <span class="close-icon" onclick="toggleModal('m4', false)">&times;</span>
+            <h2 style="color: #a78bfa;">💬 4. Decisiones</h2>
+            <div class="badge-list">
+                <div class="badge-item"><strong>Feedback</strong><span>Retroalimentación oportuna y guías de mejora asertivas.</span></div>
+                <div class="badge-item"><strong>Metacognición</strong><span>Procesos autónomos de autoevaluación y coevaluación grupal.</span></div>
+                <div class="badge-item"><strong>Acreditación</strong><span>Asignación justa de calificaciones académicas y promoción.</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER CON DATOS INSTITUCIONALES -->
+    <footer>
+        <div>Autor: <span class="author">Licdo. Wilfredy Núñez</span> | <span class="author">Componente Docente</span></div>
+        <div>Profesora: <span class="professor">Zorangel Aponte</span></div>
+    </footer>
+
+    <script>
+        function toggleModal(id, show) {
+            const modal = document.getElementById(id);
+            if(show) modal.classList.add('active');
+            else modal.classList.remove('active');
+        }
+    </script>
+</body>
+</html>

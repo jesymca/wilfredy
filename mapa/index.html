@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0">
+    <title>Mapa Conceptual Interactivo: Planificación del Proceso de Aprendizaje</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif']
+                    },
+                    colors: {
+                        canvas: {
+                            50: '#f0fdf4',
+                            500: '#10b981',
+                            600: '#059669',
+                            900: '#064e3b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            background-color: #020617;
+            color: #f8fafc;
+            touch-action: manipulation;
+        }
+        .font-display { font-family: 'Outfit', sans-serif; }
+        
+        /* Glassmorphism effects */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .glass-card {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* SVG Connection Lines */
+        .connection-line {
+            stroke-dasharray: 6 6;
+            animation: dashFlow 30s linear infinite;
+            transition: stroke 0.3s ease, stroke-width 0.3s ease;
+        }
+
+        @keyframes dashFlow {
+            to { stroke-dashoffset: -120; }
+        }
+
+        /* Fixed SVG Node Hover Animation - NO SHIFTING / MOVEMENT ON HOVER */
+        .node-group {
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* Apply scale only to inner element around center to prevent position shifting */
+        .node-circle {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease, stroke-width 0.3s ease, fill 0.3s ease;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .node-group:hover .node-circle,
+        .node-group:focus .node-circle {
+            transform: scale(1.12);
+            stroke-width: 4px;
+            filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.85));
+        }
+
+        .node-group:hover foreignObject div span {
+            color: #ffffff !important;
+            text-shadow: 0 0 8px rgba(59, 130, 246, 0.9);
+        }
+
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.5);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.8);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Hotspot pulse animation */
+        .hotspot-pulse {
+            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.9; }
+            50% { transform: scale(1.2); opacity: 0.4; }
+            100% { transform: scale(0.95); opacity: 0.9; }
+        }
+
+        /* Mobile Slide-up Drawer Animation */
+        @media (max-width: 768px) {
+            #node-modal-container {
+                border-radius: 24px 24px 0 0;
+                max-height: 85vh;
+            }
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col bg-slate-950 text-slate-100 selection:bg-indigo-500 selection:text-white">
+
+    <!-- Application Top Bar Header -->
+    <header class="glass-panel z-30 sticky top-0 px-3 md:px-6 py-2.5 md:py-3 border-b border-slate-800 shadow-xl">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 md:gap-4">
+            
+            <!-- Branding & Title -->
+            <div class="flex items-center space-x-3 text-center md:text-left w-full md:w-auto justify-between md:justify-start">
+                <div class="flex items-center space-x-2.5">
+                    <a href="../" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm" title="Volver al Portafolio">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Portafolio</span>
+                    </a>
+                    <div class="w-9 h-9 md:w-11 md:h-11 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white font-bold text-lg md:text-xl flex-shrink-0">
+                        <i class="fa-solid fa-sitemap"></i>
+                    </div>
+                    <div class="text-left">
+                        <h1 class="text-sm md:text-lg font-bold font-display tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text text-transparent leading-tight">
+                            Planificación del Aprendizaje
+                        </h1>
+                        <p class="text-[11px] md:text-xs text-emerald-400 font-medium flex items-center gap-1.5">
+                            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>Estrategia Interactiva Canvas LMS</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Mobile View switch pills -->
+                <div class="flex md:hidden bg-slate-900 p-1 rounded-xl border border-slate-800">
+                    <button onclick="switchView('map')" id="btn-view-map-mob" class="p-1.5 rounded-lg text-xs bg-indigo-600 text-white">
+                        <i class="fa-solid fa-diagram-project"></i>
+                    </button>
+                    <button onclick="switchView('cards')" id="btn-view-cards-mob" class="p-1.5 rounded-lg text-xs text-slate-400">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </button>
+                    <button onclick="switchView('canvas')" id="btn-view-canvas-mob" class="p-1.5 rounded-lg text-xs text-slate-400">
+                        <i class="fa-solid fa-laptop-code"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Academic Credits Metadata -->
+            <div class="hidden sm:flex items-center gap-3 bg-slate-900/90 px-3.5 py-1.5 rounded-xl border border-slate-800 text-xs">
+                <div class="flex flex-col text-right border-r border-slate-700 pr-3">
+                    <span class="text-slate-400 text-[10px]">Participante:</span>
+                    <span class="font-bold text-slate-100">Licdo. Wilfredy Núñez</span>
+                </div>
+                <div class="flex flex-col text-left">
+                    <span class="text-slate-400 text-[10px]">Componente Docente:</span>
+                    <span class="font-bold text-indigo-300"><i class="fa-solid fa-chalkboard-user mr-1 text-xs"></i>Dra. Zorangel Aponte</span>
+                </div>
+            </div>
+
+            <!-- Desktop View Switchers -->
+            <div class="hidden md:flex items-center space-x-2">
+                <div class="bg-slate-900 p-1 rounded-xl border border-slate-800 flex">
+                    <button id="btn-view-map" onclick="switchView('map')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-indigo-600 text-white transition-all shadow-sm">
+                        <i class="fa-solid fa-diagram-project"></i>
+                        <span>Mapa Visual</span>
+                    </button>
+                    <button id="btn-view-cards" onclick="switchView('cards')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Vista Fichas</span>
+                    </button>
+                    <button id="btn-view-canvas" onclick="switchView('canvas')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-laptop-code"></i>
+                        <span>Hotspots Canvas</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- View Toolbar with Search & Zoom controls -->
+    <div class="bg-slate-900/90 border-b border-slate-800/80 px-3 md:px-6 py-2 z-20 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+        
+        <!-- Search bar -->
+        <div class="relative flex-1 min-w-[200px] max-w-md">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="map-search" oninput="handleSearch(this.value)" placeholder="Buscar concepto o estrategia..." 
+                class="w-full pl-9 pr-8 py-1.5 bg-slate-950/90 border border-slate-800 rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-xs">
+            <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Category Filter chips -->
+        <div class="flex items-center space-x-1.5 overflow-x-auto py-1 no-scrollbar max-w-full">
+            <span class="text-slate-400 font-medium mr-1 text-[11px] hidden sm:inline">Filtrar:</span>
+            <button data-cat="all" onclick="filterCategory('all', this)" class="cat-chip active px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white border border-indigo-500 transition whitespace-nowrap">Todos</button>
+            <button data-cat="fundamentos" onclick="filterCategory('fundamentos', this)" class="cat-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-emerald-300 border border-emerald-800/60 hover:bg-emerald-950/60 transition whitespace-nowrap">Fundamentos</button>
+            <button data-cat="componentes" onclick="filterCategory('componentes', this)" class="cat-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-indigo-300 border border-indigo-800/60 hover:bg-indigo-950/60 transition whitespace-nowrap">Componentes</button>
+            <button data-cat="fases" onclick="filterCategory('fases', this)" class="cat-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-amber-300 border border-amber-800/60 hover:bg-amber-950/60 transition whitespace-nowrap">Fases</button>
+            <button data-cat="canvas" onclick="filterCategory('canvas', this)" class="cat-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-rose-300 border border-rose-800/60 hover:bg-rose-950/60 transition whitespace-nowrap">Canvas</button>
+        </div>
+
+        <!-- Zoom & View Controls -->
+        <div class="flex items-center space-x-1 bg-slate-950/90 p-1 rounded-xl border border-slate-800">
+            <button onclick="zoomMap(0.15)" class="p-1.5 hover:bg-slate-800 rounded-lg text-slate-300 transition" title="Acercar (+)">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+            <button onclick="autoFitMap()" class="px-2.5 py-1 hover:bg-slate-800 rounded-lg text-slate-300 text-[11px] font-semibold transition flex items-center gap-1" title="Ajustar mapa completo a la pantalla">
+                <i class="fa-solid fa-compress text-[10px]"></i>
+                <span>Ajustar Todo</span>
+            </button>
+            <button onclick="zoomMap(-0.15)" class="p-1.5 hover:bg-slate-800 rounded-lg text-slate-300 transition" title="Alejar (-)">
+                <i class="fa-solid fa-minus"></i>
+            </button>
+            <button onclick="toggleFullscreen()" class="p-1.5 hover:bg-slate-800 rounded-lg text-slate-300 border-l border-slate-800 ml-1 pl-2 transition" title="Pantalla Completa">
+                <i class="fa-solid fa-expand"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- MAIN INTERACTIVE CONTAINER -->
+    <main class="flex-1 relative overflow-hidden bg-slate-950 flex flex-col">
+        
+        <!-- VIEW 1: INTERACTIVE CONCEPTUAL SVG MAP -->
+        <div id="view-map" class="w-full h-full flex-1 relative cursor-grab active:cursor-grabbing select-none overflow-hidden touch-none">
+            
+            <!-- Instructions Overlay -->
+            <div class="absolute top-3 left-3 z-10 glass-panel px-3 py-2 rounded-xl text-[11px] text-slate-300 flex items-center space-x-2 shadow-lg pointer-events-none max-w-[90vw]">
+                <i class="fa-solid fa-hand-pointer text-indigo-400 animate-bounce flex-shrink-0"></i>
+                <span class="truncate">Arrastra o desliza para mover • Zoom con rueda/pellizco • Clic en nodo para detalles</span>
+            </div>
+
+            <!-- Canvas/SVG Viewport for Mindmap -->
+            <div id="viewport-map" class="w-full h-full transform transition-transform duration-100 origin-center">
+                <svg id="svg-map" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- Glow Filters -->
+                        <filter id="glow-root" x="-30%" y="-30%" width="160%" height="160%">
+                            <feGaussianBlur stdDeviation="10" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+                        <linearGradient id="grad-root" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#10b981" />
+                            <stop offset="100%" stop-color="#6366f1" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Dynamic lines group -->
+                    <g id="lines-group"></g>
+
+                    <!-- Dynamic nodes group -->
+                    <g id="nodes-group"></g>
+                </svg>
+            </div>
+
+        </div>
+
+        <!-- VIEW 2: CARDS / GRID VIEW -->
+        <div id="view-cards" class="hidden w-full h-full overflow-y-auto p-4 md:p-6 max-w-7xl mx-auto">
+            <div class="mb-6">
+                <h2 class="text-xl md:text-2xl font-bold font-display text-white">Estructura Jerárquica del Mapa Conceptual</h2>
+                <p class="text-xs md:text-sm text-slate-400">Exploración detallada en formato modular de la Planificación Docente con Canvas LMS.</p>
+            </div>
+            
+            <div id="cards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 pb-20">
+                <!-- Dynamically populated cards -->
+            </div>
+        </div>
+
+        <!-- VIEW 3: CANVAS LMS HOTSPOT SIMULATOR & EMBED GENERATOR -->
+        <div id="view-canvas" class="hidden w-full h-full overflow-y-auto p-4 md:p-6 max-w-7xl mx-auto">
+            
+            <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                    <span class="text-[10px] md:text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 uppercase tracking-wider">Estrategia Didáctica Digital</span>
+                    <h2 class="text-xl md:text-2xl font-bold font-display text-white mt-1">Integración de Hotspots en Canvas LMS</h2>
+                    <p class="text-xs md:text-sm text-slate-400">Transforma este mapa estático en una experiencia interactiva inmersiva para tus estudiantes dentro del Aula Virtual Canvas.</p>
+                </div>
+                <button onclick="copyEmbedCode()" class="px-4 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all">
+                    <i class="fa-solid fa-code"></i>
+                    <span id="copy-code-text">Copiar Código HTML Embed para Canvas</span>
+                </button>
+            </div>
+
+            <!-- Hotspot Classroom Mockup Visualizer -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left: Canvas LMS Page Mockup -->
+                <div class="lg:col-span-8 glass-panel rounded-2xl border border-slate-800 p-3 md:p-4 shadow-2xl relative overflow-hidden">
+                    <!-- Canvas Top Mockup Header -->
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 rounded-full bg-rose-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-amber-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                            <span class="text-[11px] text-slate-400 ml-2 font-mono truncate max-w-[200px] sm:max-w-none">Canvas LMS > Página Interactiva</span>
+                        </div>
+                        <div class="text-[10px] md:text-xs text-indigo-400 bg-indigo-950/60 px-2.5 py-1 rounded-md border border-indigo-800/50 hidden sm:block">
+                            <i class="fa-solid fa-eye mr-1"></i>Vista Previa del Estudiante
+                        </div>
+                    </div>
+
+                    <!-- Interactive Classroom Image Hotspots Container -->
+                    <div class="relative bg-slate-900 rounded-xl border border-slate-800 p-4 md:p-6 min-h-[380px] flex flex-col items-center justify-center text-center overflow-hidden">
+                        
+                        <!-- Background Schematic Blueprint Grid -->
+                        <div class="absolute inset-0 bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px] opacity-30"></div>
+
+                        <!-- Interactive Nodes Overlay -->
+                        <div class="relative z-10 w-full max-w-xl">
+                            <h3 class="text-base md:text-lg font-bold text-slate-100 mb-1.5">Puntos de Interacción Digital (Hotspots)</h3>
+                            <p class="text-xs text-slate-400 mb-5">Haz clic en los puntos interactivos para ver la aplicación didáctica en Canvas LMS.</p>
+
+                            <!-- Center Root Node -->
+                            <div class="inline-flex items-center justify-center p-3 md:p-4 bg-indigo-600/90 rounded-2xl text-white font-bold text-xs md:text-sm shadow-xl border border-indigo-400/40 mb-6">
+                                <i class="fa-solid fa-graduation-cap text-lg md:text-xl mr-2"></i>
+                                Planificación del Proceso de Aprendizaje
+                            </div>
+
+                            <!-- Hotspots grid layout -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-left">
+                                
+                                <button onclick="selectHotspot('diagnostico')" class="p-3 bg-slate-800/90 hover:bg-slate-700 rounded-xl border border-indigo-500/40 transition relative overflow-hidden">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-3 h-3 rounded-full bg-indigo-400 hotspot-pulse flex-shrink-0"></span>
+                                        <span class="text-xs font-semibold text-slate-200">1. Diagnóstico</span>
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 mt-1">Encuestas y evaluaciones previas</p>
+                                </button>
+
+                                <button onclick="selectHotspot('modulos')" class="p-3 bg-slate-800/90 hover:bg-slate-700 rounded-xl border border-emerald-500/40 transition relative overflow-hidden">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-3 h-3 rounded-full bg-emerald-400 hotspot-pulse flex-shrink-0"></span>
+                                        <span class="text-xs font-semibold text-slate-200">2. Módulos y Sílabo</span>
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 mt-1">Macro y microplanificación</p>
+                                </button>
+
+                                <button onclick="selectHotspot('rubricas')" class="p-3 bg-slate-800/90 hover:bg-slate-700 rounded-xl border border-amber-500/40 transition relative overflow-hidden">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-3 h-3 rounded-full bg-amber-400 hotspot-pulse flex-shrink-0"></span>
+                                        <span class="text-xs font-semibold text-slate-200">3. Rúbricas</span>
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 mt-1">Criterios de evaluación automatizada</p>
+                                </button>
+
+                                <button onclick="selectHotspot('recursos')" class="p-3 bg-slate-800/90 hover:bg-slate-700 rounded-xl border border-rose-500/40 transition relative overflow-hidden">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-3 h-3 rounded-full bg-rose-400 hotspot-pulse flex-shrink-0"></span>
+                                        <span class="text-xs font-semibold text-slate-200">4. Recursos LTI</span>
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 mt-1">Herramientas digitales externas</p>
+                                </button>
+
+                                <button onclick="selectHotspot('feedback')" class="p-3 bg-slate-800/90 hover:bg-slate-700 rounded-xl border border-teal-500/40 transition relative overflow-hidden">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-3 h-3 rounded-full bg-teal-400 hotspot-pulse flex-shrink-0"></span>
+                                        <span class="text-xs font-semibold text-slate-200">5. SpeedGrader</span>
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 mt-1">Retroalimentación formativa activa</p>
+                                </button>
+
+                                <button onclick="selectHotspot('ajustes')" class="p-3 bg-slate-800/90 hover:bg-slate-700 rounded-xl border border-purple-500/40 transition relative overflow-hidden">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="w-3 h-3 rounded-full bg-purple-400 hotspot-pulse flex-shrink-0"></span>
+                                        <span class="text-xs font-semibold text-slate-200">6. Ajustes en Vivo</span>
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 mt-1">Flexibilidad pedagógica continua</p>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Right: Hotspot Detail Explanation & Steps -->
+                <div class="lg:col-span-4 flex flex-col space-y-4">
+                    
+                    <div id="hotspot-detail-card" class="glass-panel p-5 rounded-2xl border border-slate-800 flex-1">
+                        <span class="text-[10px] font-bold tracking-wider text-emerald-400 uppercase bg-emerald-950/80 px-2.5 py-1 rounded-md border border-emerald-800">Paso a Paso Didáctico</span>
+                        <h3 id="hs-title" class="text-base md:text-lg font-bold text-white mt-3">Selecciona un Hotspot</h3>
+                        <p id="hs-desc" class="text-xs text-slate-300 mt-2 leading-relaxed">
+                            Haz clic en cualquiera de las tarjetas interactivas a la izquierda para visualizar cómo configurar pedagógicamente esa función dentro de Canvas LMS.
+                        </p>
+                        
+                        <div id="hs-canvas-tool" class="mt-4 p-3 bg-slate-900/90 rounded-xl border border-slate-800 text-xs text-indigo-300 font-medium flex items-center gap-2">
+                            <i class="fa-solid fa-screwdriver-wrench text-indigo-400"></i>
+                            <span>Herramienta Canvas: Ninguna seleccionada</span>
+                        </div>
+                    </div>
+
+                    <!-- Guidelines Box -->
+                    <div class="glass-card p-4 rounded-xl border border-slate-800 text-xs text-slate-300 space-y-2">
+                        <h4 class="font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-lightbulb text-amber-400"></i>
+                            Ventajas del Mapa Conceptual Interactivo
+                        </h4>
+                        <ul class="list-disc list-inside space-y-1 text-slate-400">
+                            <li>Promueve el aprendizaje significativo y autorregulado.</li>
+                            <li>Navegación entre la macroplanificación y la microplanificación.</li>
+                            <li>Visualización directa de criterios pedagógicos antes de entregar tareas.</li>
+                        </ul>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- NODE DETAIL MODAL DIALOG -->
+    <div id="node-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden transition-opacity duration-300 flex justify-end items-end md:items-stretch">
+        <div id="node-modal-container" class="w-full md:max-w-xl bg-slate-900 border-t md:border-l border-slate-800 h-auto max-h-[90vh] md:h-full overflow-y-auto p-5 md:p-6 flex flex-col justify-between shadow-2xl relative">
+            
+            <!-- Close Button -->
+            <button onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition" title="Cerrar modal">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div>
+                <!-- Category Badge & Header -->
+                <div class="flex items-center space-x-2 mb-3">
+                    <span id="modal-category-badge" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        Categoría
+                    </span>
+                    <span id="modal-id-tag" class="text-[10px] font-mono text-slate-500">ID: NODO</span>
+                </div>
+
+                <h2 id="modal-title" class="text-xl md:text-2xl font-bold font-display text-white mb-3 leading-tight pr-8">
+                    Título del Nodo
+                </h2>
+
+                <div class="p-3 bg-slate-950/70 rounded-xl border border-slate-800 text-xs font-medium text-emerald-400 mb-5 flex items-center gap-2">
+                    <i class="fa-solid fa-quote-left text-slate-600 flex-shrink-0"></i>
+                    <span id="modal-summary">Resumen conciso del elemento pedagógico.</span>
+                </div>
+
+                <!-- Detailed Explanation Sections -->
+                <div class="space-y-4 text-xs md:text-sm">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-book-open text-indigo-400"></i> Fundamentación Pedagógica
+                        </h4>
+                        <p id="modal-pedagogy" class="text-slate-300 leading-relaxed text-xs md:text-sm bg-slate-950/40 p-3.5 rounded-xl border border-slate-800/60">
+                            Explicación pedagógica detallada...
+                        </p>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-laptop-code text-rose-400"></i> Aplicación Práctica en Canvas LMS
+                        </h4>
+                        <div id="modal-canvas-app" class="bg-indigo-950/30 border border-indigo-800/50 rounded-xl p-3.5 text-xs text-indigo-200 space-y-2">
+                            <!-- Canvas integration details -->
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-amber-400"></i> Ejemplos / Evidencias
+                        </h4>
+                        <ul id="modal-examples" class="space-y-1.5 text-xs text-slate-300">
+                            <!-- Bullet list of examples -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-4 mt-6 border-t border-slate-800 text-right">
+                <button onclick="closeModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition">
+                    Entendido / Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DATA & INTERACTION LOGIC -->
+    <script>
+        // CONCEPTUAL MAP HIERARCHICAL DATA
+        const mindmapData = {
+            id: 'root',
+            title: 'Planificación del Proceso de Aprendizaje',
+            category: 'root',
+            icon: 'fa-sitemap',
+            color: '#10b981',
+            summary: 'Eje central organizador del diseño curricular y la práctica docente interactiva.',
+            pedagogy: 'La planificación del aprendizaje es un proceso sistemático, reflexivo y flexible donde el docente organiza intencionalmente los elementos curriculares para garantizar aprendizajes significativos.',
+            canvasApp: 'Representa el aula virtual global (Curso en Canvas LMS) configurada con objetivos de aprendizaje, guías didácticas y una navegación intuitiva.',
+            examples: [
+                'Programa Analítico o Sílabo publicado en Canvas',
+                'Guía de Inicio del Estudiante y Cronograma de Actividades',
+                'Estructura modular de navegación'
+            ],
+            children: [
+                {
+                    id: 'fundamentos',
+                    title: 'Fundamentos y Principios',
+                    category: 'fundamentos',
+                    icon: 'fa-compass',
+                    color: '#10b981',
+                    summary: 'Bases teórico-prácticas que garantizan la pertinencia y coherencia del plan.',
+                    pedagogy: 'Los principios orientan las decisiones docentes asegurando que el diseño responda al contexto real del estudiante sin caer en la rigidez técnica.',
+                    canvasApp: 'Garantiza la flexibilidad tecnológica y de contenidos dentro del LMS Canvas mediante la adaptación de ritmos.',
+                    examples: [
+                        'Diversificación de rutas formativas',
+                        'Articulación entre evaluación y contenido',
+                        'Ajustes basados en diagnósticos'
+                    ],
+                    children: [
+                        {
+                            id: 'flexibilidad',
+                            title: 'Flexibilidad',
+                            category: 'fundamentos',
+                            icon: 'fa-sliders',
+                            color: '#34d399',
+                            summary: 'Adaptación al contexto y ritmos de los estudiantes.',
+                            pedagogy: 'Permite reorientar las estrategias didácticas y tiempos según las necesidades emergentes, ritmo de avance y características particulares del grupo.',
+                            canvasApp: 'Uso de la herramienta "Disponibilidad de Fechas Diferenciadas" en Canvas para estudiantes con necesidades especiales o casos justificables, e itinerarios flexibles de aprendizaje.',
+                            examples: [
+                                'Revisión periódica del ritmo de avance en el foro de dudas',
+                                'Fechas límite adaptables según necesidades imprevistas',
+                                'Formatos de entrega diversificados (audio, texto, video)'
+                            ]
+                        },
+                        {
+                            id: 'continuidad',
+                            title: 'Continuidad',
+                            category: 'fundamentos',
+                            icon: 'fa-link',
+                            color: '#34d399',
+                            summary: 'Secuencia lógica e integración progresiva de contenidos.',
+                            pedagogy: 'Asegura que los conocimientos previos se enlacen coherentemente con las nuevas competencias, promoviendo una construcción acumulativa y articulada del saber.',
+                            canvasApp: 'Uso de "Módulos de Canvas" estructurados por semanas/unidades con "Requisitos de Módulo" e "Historial de Prerrequisitos".',
+                            examples: [
+                                'Encadenamiento progresivo de unidades formativas',
+                                'Proyectos integradores por fases a lo largo del periodo',
+                                'Evaluación continua con retención teórica previa'
+                            ]
+                        },
+                        {
+                            id: 'objetividad',
+                            title: 'Objetividad y Realismo',
+                            category: 'fundamentos',
+                            icon: 'fa-bullseye',
+                            color: '#34d399',
+                            summary: 'Basado en diagnósticos previos y recursos disponibles.',
+                            pedagogy: 'Evita la improvisación o la sobrecarga de contenidos ajustando la carga académica a los recursos reales, tiempo y perfil académico del participante.',
+                            canvasApp: 'Análisis de métricas iniciales con "Canvas Analytics" y cuestionarios iniciales no calificables.',
+                            examples: [
+                                'Diagnóstico inicial de competencias informáticas y previas',
+                                'Cálculo real de horas de trabajo autónomo del estudiante',
+                                'Uso exclusivo de recursos digitales con licencias abiertas'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'componentes',
+                    title: 'Componentes Curriculares',
+                    category: 'componentes',
+                    icon: 'fa-cubes',
+                    color: '#6366f1',
+                    summary: 'Elementos esenciales que estructuran la unidad didáctica.',
+                    pedagogy: 'Responden a las preguntas clave del proceso educativo: ¿Para qué enseñar? (Objetivos), ¿Qué enseñar? (Contenidos), ¿Cómo enseñar? (Metodología) y ¿Cómo comprobarlo? (Evaluación).',
+                    canvasApp: 'Mapeo integral de herramientas Canvas: Páginas (Contenidos), Anuncios/Foros (Metodología), Tareas y Evaluaciones (Evaluación).',
+                    examples: [
+                        'Alineamiento constructivo de Biggs en el diseño del curso',
+                        'Publicación de Rúbricas integradas en SpeedGrader',
+                        'Materiales multimedia en la biblioteca del curso'
+                    ],
+                    children: [
+                        {
+                            id: 'competencias',
+                            title: 'Objetivos y Competencias',
+                            category: 'componentes',
+                            icon: 'fa-bullseye',
+                            color: '#818cf8',
+                            summary: 'Logros esperados en el saber, saber hacer y ser.',
+                            pedagogy: 'Orientan la intención pedagógica definiendo los desempeños observables y capacidades que el estudiante desarrollará al finalizar el módulo.',
+                            canvasApp: 'Configuración de "Resultados de Aprendizaje" (Outcomes) en Canvas asociados a rúbricas de evaluación institucionales.',
+                            examples: [
+                                'Verbos medibles en Taxonomía de Bloom redactados claramente',
+                                'Criterios de logro visibles para el participante',
+                                'Outcomes vinculados al Libro de Calificaciones'
+                            ]
+                        },
+                        {
+                            id: 'contenidos',
+                            title: 'Contenidos y Saberes',
+                            category: 'componentes',
+                            icon: 'fa-book-open',
+                            color: '#818cf8',
+                            summary: 'Saberes conceptuales, procedimentales y actitudinales.',
+                            pedagogy: 'Selección y dosificación jerárquica de la información indispensable para el desarrollo de la competencia formulada.',
+                            canvasApp: 'Creación de "Páginas de Canvas" enriquecidas con texto, infografías, lecturas en PDF y recursos enlazados.',
+                            examples: [
+                                'Lecturas obligatorias y complementarias',
+                                'Videos explicativos breves e interactivos',
+                                'Guías de estudio descargables'
+                            ]
+                        },
+                        {
+                            id: 'estrategias',
+                            title: 'Estrategias y Didáctica',
+                            category: 'componentes',
+                            icon: 'fa-lightbulb',
+                            color: '#818cf8',
+                            summary: 'Métodos, técnicas y secuencias de actividades.',
+                            pedagogy: 'Diseño de experiencias activas (ABP, Estudio de Casos, Aprendizaje Colaborativo) que promuevan la participación constante.',
+                            canvasApp: 'Diseño de "Foros de Debate" con respuestas de pares obligatorias, talleres colaborativos y tareas grupales.',
+                            examples: [
+                                'Debates guiados con preguntas detonantes',
+                                'Simulaciones y estudios de casos prácticos',
+                                'Trabajos colaborativos en grupos pequeños'
+                            ]
+                        },
+                        {
+                            id: 'evaluacion',
+                            title: 'Sistema de Evaluación',
+                            category: 'componentes',
+                            icon: 'fa-chart-line',
+                            color: '#818cf8',
+                            summary: 'Mecanismos diagnósticos, formativos y sumativos.',
+                            pedagogy: 'Proceso continuo de recolección de evidencias para verificar el aprendizaje y brindar retroalimentación transformadora.',
+                            canvasApp: 'Uso de "Tareas de Canvas", "SpeedGrader" para comentarios en audio/video y rúbricas electrónicas.',
+                            examples: [
+                                'Evaluación diagnóstica sin nota al inicio del módulo',
+                                'Retroalimentaciones cualitativas en menos de 48h',
+                                'Evaluación sumativa mediante rúbrica de desempeño'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'fases',
+                    title: 'Fases de la Planificación',
+                    category: 'fases',
+                    icon: 'fa-timeline',
+                    color: '#f59e0b',
+                    summary: 'Momentos cronológicos del diseño didáctico docente.',
+                    pedagogy: 'Secuencia procesal que va desde el análisis diagnóstico previo hasta la evaluación reflexiva de la efectividad del propio plan.',
+                    canvasApp: 'Organización del flujo de trabajo del profesor en Canvas desde la creación del curso borrador hasta la publicación y análisis de métricas.',
+                    examples: [
+                        'Fase 1: Diagnóstico de necesidades del grupo',
+                        'Fase 2: Construcción de microclases y tareas',
+                        'Fase 3: Facilitación docente e imprevistos',
+                        'Fase 4: Evaluación de métricas e informe final'
+                    ],
+                    children: [
+                        {
+                            id: 'macroplanificacion',
+                            title: 'Diseño / Macroplanificación',
+                            category: 'fases',
+                            icon: 'fa-map',
+                            color: '#fbbf24',
+                            summary: 'Programa analítico o sílabo general de la asignatura.',
+                            pedagogy: 'Visión holística y de gran escala donde se establecen la competencia general, unidades de competencia y planificación temporal global.',
+                            canvasApp: 'Sección "Programa de la Asignatura" (Syllabus) en Canvas con ponderación automática de calificaciones.',
+                            examples: [
+                                'Sílabo Institucional publicado',
+                                'Definición de las ponderaciones académicas',
+                                'Calendario académico general'
+                            ]
+                        },
+                        {
+                            id: 'microplanificacion',
+                            title: 'Desarrollo / Microplanificación',
+                            category: 'fases',
+                            icon: 'fa-list-ol',
+                            color: '#fbbf24',
+                            summary: 'Plan de clase o unidad didáctica específica.',
+                            pedagogy: 'Operacionalización detallada sesión por sesión o unidad por unidad de los momentos pedagógicos (Inicio, Desarrollo y Cierre).',
+                            canvasApp: 'Estructuración fina de un Módulo de Canvas con Páginas de lección, Foros, Entregables y Cuestionarios.',
+                            examples: [
+                                'Guía didáctica semanal o por unidad',
+                                'Ficha pedagógica de la sesión activa',
+                                'Secuencia de actividades instruccionales'
+                            ]
+                        },
+                        {
+                            id: 'ejecucion',
+                            title: 'Ejecución y Seguimiento',
+                            category: 'fases',
+                            icon: 'fa-person-chalkboard',
+                            color: '#fbbf24',
+                            summary: 'Impartición de la clase y ajustes en tiempo real.',
+                            pedagogy: 'Puesta en práctica del plan mediante la interacción activa con los estudiantes, atendiendo imprevistos y mediando aprendizajes.',
+                            canvasApp: 'Uso de "Anuncios" en Canvas, mensajería interna (Bandeja de Entrada) y sesiones síncronas integradas.',
+                            examples: [
+                                'Publicación semanal de anuncios orientadores',
+                                'Atención a dudas pedagógicas en foros académicos',
+                                'Ajustes en el cronograma ante situaciones imprevistas'
+                            ]
+                        },
+                        {
+                            id: 'evaluacionplan',
+                            title: 'Evaluación del Plan',
+                            category: 'fases',
+                            icon: 'fa-chart-pie',
+                            color: '#fbbf24',
+                            summary: 'Retroalimentación sobre la efectividad de la planificación.',
+                            pedagogy: 'Meta-evaluación reflexiva sobre el nivel de logro de los objetivos, pertinencia de las actividades y tiempos asignados.',
+                            canvasApp: 'Encuestas de satisfacción de fin de curso en Canvas y reportes de "Canvas Analytics".',
+                            examples: [
+                                'Encuesta de evaluación docente por los estudiantes',
+                                'Análisis estadístico del nivel de aprobación por ítem',
+                                'Informe de rediseño para el próximo periodo académico'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'canvas-strategy',
+                    title: 'Estrategia Virtual Canvas',
+                    category: 'canvas',
+                    icon: 'fa-laptop-code',
+                    color: '#f43f5e',
+                    summary: 'Configuración de puntos de interacción (hotspots) en el aula virtual.',
+                    pedagogy: 'Conversión del mapa conceptual plano en una interfaz gráfica interactiva dentro del entorno Canvas LMS para elevar la retención.',
+                    canvasApp: 'Incrustación de código HTML personalizado con mapas de imagen interactivos y áreas de clic dinámicas.',
+                    examples: [
+                        'Mapa de contenido interactivo en la Página de Inicio',
+                        'Hotspots con enlaces directos a Módulos y Rúbricas',
+                        'Navegación visual inmersiva para el estudiante'
+                    ],
+                    children: [
+                        {
+                            id: 'hotspots-tech',
+                            title: 'Hotspots e Interacción',
+                            category: 'canvas',
+                            icon: 'fa-bullseye',
+                            color: '#fb7185',
+                            summary: 'Puntos activos pulsantes para acceso directo a recursos.',
+                            pedagogy: 'Facilita la navegación intuitiva y el aprendizaje multimodal reduciendo la carga cognitiva de navegación procesal.',
+                            canvasApp: 'Incrustación de HTML5/SVG en páginas de Canvas LMS mediante iFrame o etiquetas sanitizadas.',
+                            examples: [
+                                'Iconos animados pulsantes sobre la imagen de la clase',
+                                'Popups emergentes con resúmenes rápidos de temas',
+                                'Atajos visuales hacia tareas y evaluaciones'
+                            ]
+                        },
+                        {
+                            id: 'lms-modules',
+                            title: 'Organización por Módulos',
+                            category: 'canvas',
+                            icon: 'fa-folder-tree',
+                            color: '#fb7185',
+                            summary: 'Estructuración instruccional clara y ordenada.',
+                            pedagogy: 'Garantiza la jerarquía de aprendizaje guiando al estudiante en un recorrido lógico paso a paso.',
+                            canvasApp: 'Diseño de Módulos secuenciales en Canvas con reglas de aprobación obligatoria.',
+                            examples: [
+                                'Módulo 1: Introducción y Fundamentos',
+                                'Módulo 2: Componentes y Práctica',
+                                'Requisito: Obtener mínimo 80% para desbloquear la siguiente fase'
+                            ]
+                        }
+                    ]
+                }
+            ]
+        };
+
+        // STATE VARIABLES
+        let currentView = 'map';
+        let currentZoom = 1;
+        let panX = 0;
+        let panY = 0;
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let activeFilter = 'all';
+
+        // INITIALIZATION ON WINDOW LOAD
+        window.onload = function() {
+            renderMap();
+            renderCards();
+            setupEventListeners();
+        };
+
+        // RENDER SVG MAP (Structured Horizontal 3-Column Layout)
+        function renderMap() {
+            const svgNodesGroup = document.getElementById('nodes-group');
+            const svgLinesGroup = document.getElementById('lines-group');
+            
+            if (!svgNodesGroup || !svgLinesGroup) return;
+            svgNodesGroup.innerHTML = '';
+            svgLinesGroup.innerHTML = '';
+
+            const container = document.getElementById('view-map');
+            const width = container.clientWidth || window.innerWidth || 1100;
+            const height = container.clientHeight || window.innerHeight || 700;
+
+            const rootX = width / 2;
+            const rootY = height / 2;
+
+            const isMobile = width < 768;
+
+            // Render Root Node in the center
+            renderNodeSVG(svgNodesGroup, rootX, rootY, mindmapData, 'root', 0, isMobile);
+
+            // Left side branches: Fundamentos (children[0]), Fases (children[2])
+            // Right side branches: Canvas (children[3]), Componentes (children[1])
+            const leftBranches = [mindmapData.children[0], mindmapData.children[2]];
+            const rightBranches = [mindmapData.children[3], mindmapData.children[1]];
+
+            const dx1 = isMobile ? 160 : 250; // Distance from root to level 1 branch
+            const dx2 = isMobile ? 160 : 240; // Distance from level 1 branch to level 2 sub-node
+
+            // Layout Left Side
+            const leftYPositions = [-130, 130];
+            leftBranches.forEach((branch, idx) => {
+                if (!branch) return;
+                const bX = rootX - dx1;
+                const bY = rootY + leftYPositions[idx];
+
+                // Curve from Root to Left Branch
+                renderBezierCurveSVG(svgLinesGroup, rootX, rootY, bX, bY, branch.color, 3.5, 'left');
+                renderNodeSVG(svgNodesGroup, bX, bY, branch, 'branch', 1, isMobile);
+
+                // Sub-children layout for Left Branch
+                if (branch.children && branch.children.length > 0) {
+                    const count = branch.children.length;
+                    const stepY = isMobile ? 48 : 56;
+                    const startY = bY - ((count - 1) * stepY) / 2;
+
+                    branch.children.forEach((sub, j) => {
+                        const sX = bX - dx2;
+                        const sY = startY + j * stepY;
+
+                        renderBezierCurveSVG(svgLinesGroup, bX, bY, sX, sY, sub.color || branch.color, 2, 'left');
+                        renderNodeSVG(svgNodesGroup, sX, sY, sub, 'sub', 2, isMobile);
+                    });
+                }
+            });
+
+            // Layout Right Side
+            const rightYPositions = [-130, 130];
+            rightBranches.forEach((branch, idx) => {
+                if (!branch) return;
+                const bX = rootX + dx1;
+                const bY = rootY + rightYPositions[idx];
+
+                // Curve from Root to Right Branch
+                renderBezierCurveSVG(svgLinesGroup, rootX, rootY, bX, bY, branch.color, 3.5, 'right');
+                renderNodeSVG(svgNodesGroup, bX, bY, branch, 'branch', 1, isMobile);
+
+                // Sub-children layout for Right Branch
+                if (branch.children && branch.children.length > 0) {
+                    const count = branch.children.length;
+                    const stepY = isMobile ? 48 : 56;
+                    const startY = bY - ((count - 1) * stepY) / 2;
+
+                    branch.children.forEach((sub, j) => {
+                        const sX = bX + dx2;
+                        const sY = startY + j * stepY;
+
+                        renderBezierCurveSVG(svgLinesGroup, bX, bY, sX, sY, sub.color || branch.color, 2, 'right');
+                        renderNodeSVG(svgNodesGroup, sX, sY, sub, 'sub', 2, isMobile);
+                    });
+                }
+            });
+
+            // Automatically scale and center map so ALL nodes fit 100% on screen
+            setTimeout(autoFitMap, 60);
+        }
+
+        // AUTO FIT MAP TO VIEWPORT (Guarantees no clipping of any node)
+        function autoFitMap() {
+            const container = document.getElementById('view-map');
+            const viewport = document.getElementById('viewport-map');
+            if (!container || !viewport) return;
+
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            const nodes = document.querySelectorAll('.node-group');
+            
+            if (nodes.length === 0) return;
+
+            nodes.forEach(g => {
+                const transform = g.getAttribute('transform');
+                if (transform) {
+                    const match = transform.match(/translate\(([^,]+),\s*([^)]+)\)/);
+                    if (match) {
+                        const nx = parseFloat(match[1]);
+                        const ny = parseFloat(match[2]);
+                        minX = Math.min(minX, nx - 110);
+                        maxX = Math.max(maxX, nx + 110);
+                        minY = Math.min(minY, ny - 45);
+                        maxY = Math.max(maxY, ny + 45);
+                    }
+                }
+            });
+
+            const cWidth = container.clientWidth || window.innerWidth;
+            const cHeight = container.clientHeight || window.innerHeight;
+
+            const mapWidth = maxX - minX;
+            const mapHeight = maxY - minY;
+
+            if (mapWidth > 0 && mapHeight > 0) {
+                const paddingX = cWidth < 768 ? 30 : 60;
+                const paddingY = cHeight < 768 ? 30 : 60;
+
+                const scaleX = (cWidth - paddingX) / mapWidth;
+                const scaleY = (cHeight - paddingY) / mapHeight;
+
+                currentZoom = Math.min(scaleX, scaleY);
+                // Clamp zoom level comfortably
+                currentZoom = Math.min(Math.max(currentZoom, 0.35), 1.05);
+
+                const mapCenterX = (minX + maxX) / 2;
+                const mapCenterY = (minY + maxY) / 2;
+
+                panX = (cWidth / 2) - (mapCenterX * currentZoom);
+                panY = (cHeight / 2) - (mapCenterY * currentZoom);
+
+                updateViewportTransform();
+            }
+        }
+
+        // RENDER BEZIER CONNECTING CURVE
+        function renderBezierCurveSVG(parentGroup, x1, y1, x2, y2, color, strokeWidth = 3, direction = 'right') {
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            
+            const dx = Math.abs(x2 - x1) * 0.5;
+            const cp1X = direction === 'right' ? x1 + dx : x1 - dx;
+            const cp1Y = y1;
+            const cp2X = direction === 'right' ? x2 - dx : x2 + dx;
+            const cp2Y = y2;
+            
+            const d = `M ${x1} ${y1} C ${cp1X} ${cp1Y}, ${cp2X} ${cp2Y}, ${x2} ${y2}`;
+            
+            path.setAttribute('d', d);
+            path.setAttribute('fill', 'none');
+            path.setAttribute('stroke', color || '#64748b');
+            path.setAttribute('stroke-width', strokeWidth);
+            path.setAttribute('stroke-opacity', '0.75');
+            path.setAttribute('class', 'connection-line');
+            
+            parentGroup.appendChild(path);
+        }
+
+        // RENDER SINGLE SVG NODE (Root/Branch Circles & Sub-Node Pill Cards)
+        function renderNodeSVG(parentGroup, x, y, data, nodeType = 'sub', level = 0, isMobile = false) {
+            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            g.setAttribute('class', `node-group category-${data.category}`);
+            g.setAttribute('transform', `translate(${x}, ${y})`);
+            g.setAttribute('tabindex', '0');
+            g.onclick = (e) => {
+                e.stopPropagation();
+                openModal(data);
+            };
+            g.onkeydown = (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openModal(data);
+                }
+            };
+
+            if (nodeType === 'root') {
+                // Circular Root Node
+                const radius = isMobile ? 48 : 58;
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('r', radius);
+                circle.setAttribute('class', 'node-circle');
+                circle.setAttribute('fill', 'url(#grad-root)');
+                circle.setAttribute('stroke', '#10b981');
+                circle.setAttribute('stroke-width', '4');
+                circle.setAttribute('filter', 'url(#glow-root)');
+
+                const fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
+                const foWidth = radius * 3.8;
+                const foHeight = radius * 3.4;
+                fo.setAttribute('x', -foWidth / 2);
+                fo.setAttribute('y', -radius + 4);
+                fo.setAttribute('width', foWidth);
+                fo.setAttribute('height', foHeight);
+                fo.style.overflow = 'visible';
+                fo.style.pointerEvents = 'none';
+
+                const div = document.createElement('div');
+                div.className = 'flex flex-col items-center justify-center text-center p-0.5 pointer-events-none h-full';
+                div.innerHTML = `
+                    <div class="${isMobile ? 'text-lg mb-0.5' : 'text-2xl mb-1'}" style="color: #ffffff">
+                        <i class="fa-solid ${data.icon || 'fa-sitemap'}"></i>
+                    </div>
+                    <span class="${isMobile ? 'text-[10px]' : 'text-xs md:text-sm'} text-white font-extrabold leading-tight drop-shadow-md select-none">
+                        ${data.title}
+                    </span>
+                `;
+
+                fo.appendChild(div);
+                g.appendChild(circle);
+                g.appendChild(fo);
+
+            } else if (nodeType === 'branch') {
+                // Circular Branch Node
+                const radius = isMobile ? 38 : 46;
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('r', radius);
+                circle.setAttribute('class', 'node-circle');
+                circle.setAttribute('fill', '#0f172a');
+                circle.setAttribute('stroke', data.color || '#10b981');
+                circle.setAttribute('stroke-width', '3');
+
+                const fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
+                const foWidth = radius * 3.6;
+                const foHeight = radius * 3.2;
+                fo.setAttribute('x', -foWidth / 2);
+                fo.setAttribute('y', -radius + 6);
+                fo.setAttribute('width', foWidth);
+                fo.setAttribute('height', foHeight);
+                fo.style.overflow = 'visible';
+                fo.style.pointerEvents = 'none';
+
+                const div = document.createElement('div');
+                div.className = 'flex flex-col items-center justify-center text-center p-0.5 pointer-events-none h-full';
+                div.innerHTML = `
+                    <div class="${isMobile ? 'text-sm mb-0.5' : 'text-lg mb-1'}" style="color: ${data.color || '#38bdf8'}">
+                        <i class="fa-solid ${data.icon || 'fa-circle'}"></i>
+                    </div>
+                    <span class="${isMobile ? 'text-[10px]' : 'text-xs'} text-slate-100 font-bold leading-tight drop-shadow-md select-none">
+                        ${data.title}
+                    </span>
+                `;
+
+                fo.appendChild(div);
+                g.appendChild(circle);
+                g.appendChild(fo);
+
+            } else {
+                // Sub-node: Elegant Pill Card Shape (Guarantees horizontal text readability & fit)
+                const pillWidth = isMobile ? 165 : 205;
+                const pillHeight = isMobile ? 36 : 42;
+                const rx = pillHeight / 2;
+
+                const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                rect.setAttribute('x', -pillWidth / 2);
+                rect.setAttribute('y', -pillHeight / 2);
+                rect.setAttribute('width', pillWidth);
+                rect.setAttribute('height', pillHeight);
+                rect.setAttribute('rx', rx);
+                rect.setAttribute('ry', rx);
+                rect.setAttribute('class', 'node-circle');
+                rect.setAttribute('fill', '#090d16');
+                rect.setAttribute('stroke', data.color || '#38bdf8');
+                rect.setAttribute('stroke-width', '2');
+
+                const fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
+                fo.setAttribute('x', -pillWidth / 2);
+                fo.setAttribute('y', -pillHeight / 2);
+                fo.setAttribute('width', pillWidth);
+                fo.setAttribute('height', pillHeight);
+                fo.style.overflow = 'hidden';
+                fo.style.pointerEvents = 'none';
+
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-center space-x-2 px-3 h-full pointer-events-none text-center';
+                div.innerHTML = `
+                    <i class="fa-solid ${data.icon || 'fa-circle'} text-xs flex-shrink-0" style="color: ${data.color || '#38bdf8'}"></i>
+                    <span class="${isMobile ? 'text-[10px]' : 'text-[11px]'} text-slate-200 font-semibold truncate leading-none select-none">
+                        ${data.title}
+                    </span>
+                `;
+
+                fo.appendChild(div);
+                g.appendChild(rect);
+                g.appendChild(fo);
+            }
+
+            parentGroup.appendChild(g);
+        }
+
+        // PAN AND ZOOM LOGIC WITH TOUCH GESTURES (Mobile & Desktop)
+        function setupEventListeners() {
+            const container = document.getElementById('view-map');
+
+            if (!container) return;
+
+            // Mouse Drag
+            container.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                isDragging = true;
+                dragStartX = e.clientX - panX;
+                dragStartY = e.clientY - panY;
+                container.style.cursor = 'grabbing';
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                panX = e.clientX - dragStartX;
+                panY = e.clientY - dragStartY;
+                updateViewportTransform();
+            });
+
+            window.addEventListener('mouseup', () => {
+                isDragging = false;
+                container.style.cursor = 'grab';
+            });
+
+            // Touch Gestures (Single Finger Pan + Two Finger Pinch Zoom)
+            let touchStartDist = 0;
+            let touchStartZoom = 1;
+
+            container.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    dragStartX = e.touches[0].clientX - panX;
+                    dragStartY = e.touches[0].clientY - panY;
+                } else if (e.touches.length === 2) {
+                    isDragging = false;
+                    touchStartDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    touchStartZoom = currentZoom;
+                }
+            }, { passive: true });
+
+            container.addEventListener('touchmove', (e) => {
+                if (isDragging && e.touches.length === 1) {
+                    panX = e.touches[0].clientX - dragStartX;
+                    panY = e.touches[0].clientY - dragStartY;
+                    updateViewportTransform();
+                } else if (e.touches.length === 2) {
+                    const dist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    if (touchStartDist > 0) {
+                        const factor = dist / touchStartDist;
+                        zoomMapAbsolute(touchStartZoom * factor);
+                    }
+                }
+            }, { passive: true });
+
+            container.addEventListener('touchend', () => {
+                isDragging = false;
+            });
+
+            // Wheel Zoom
+            container.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const zoomFactor = e.deltaY < 0 ? 1.08 : 0.92;
+                zoomMapAbsolute(currentZoom * zoomFactor);
+            }, { passive: false });
+
+            // Debounced window resize re-rendering
+            let resizeTimer;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    renderMap();
+                }, 150);
+            });
+        }
+
+        function zoomMap(delta) {
+            zoomMapAbsolute(currentZoom + delta);
+        }
+
+        function zoomMapAbsolute(newZoom) {
+            currentZoom = Math.min(Math.max(0.35, newZoom), 2.5);
+            updateViewportTransform();
+        }
+
+        function resetZoom() {
+            autoFitMap();
+        }
+
+        function updateViewportTransform() {
+            const viewport = document.getElementById('viewport-map');
+            if (viewport) {
+                viewport.style.transform = `translate(${panX}px, ${panY}px) scale(${currentZoom})`;
+            }
+        }
+
+        // CARDS VIEW POPULATION
+        function renderCards() {
+            const cardsContainer = document.getElementById('cards-container');
+            if (!cardsContainer) return;
+            cardsContainer.innerHTML = '';
+
+            // Flatten data tree for cards
+            const allNodes = [];
+            function traverse(node, parentTitle = null) {
+                allNodes.push({ ...node, parentTitle });
+                if (node.children) {
+                    node.children.forEach(c => traverse(c, node.title));
+                }
+            }
+            traverse(mindmapData);
+
+            allNodes.forEach(node => {
+                const card = document.createElement('div');
+                card.className = `glass-card p-4 md:p-5 rounded-2xl border border-slate-800 hover:border-indigo-500/50 transition cursor-pointer flex flex-col justify-between group category-card-${node.category}`;
+                card.onclick = () => openModal(node);
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-9 h-9 rounded-xl flex items-center justify-center text-base bg-slate-800 text-indigo-400 group-hover:scale-110 transition">
+                                <i class="fa-solid ${node.icon}"></i>
+                            </span>
+                            ${node.parentTitle ? `<span class="text-[10px] bg-slate-900 text-slate-400 px-2 py-0.5 rounded-md border border-slate-800 truncate max-w-[150px]">Pertenece a: ${node.parentTitle}</span>` : '<span class="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded-md border border-emerald-800 font-bold">Nodo Raíz</span>'}
+                        </div>
+                        <h3 class="text-sm md:text-base font-bold text-white mb-1 group-hover:text-indigo-300 transition">${node.title}</h3>
+                        <p class="text-xs text-slate-400 line-clamp-2 mb-4">${node.summary}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-indigo-400 font-medium">
+                        <span>Ver detalles pedagógicos</span>
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                    </div>
+                `;
+                cardsContainer.appendChild(card);
+            });
+        }
+
+        // MODAL DIALOG HANDLERS
+        function openModal(node) {
+            document.getElementById('modal-title').innerText = node.title;
+            document.getElementById('modal-summary').innerText = node.summary || 'Sin resumen.';
+            document.getElementById('modal-pedagogy').innerText = node.pedagogy || 'Información pedagógica no especificada.';
+            document.getElementById('modal-id-tag').innerText = `CATEGORÍA: ${(node.category || '').toUpperCase()}`;
+            
+            const badge = document.getElementById('modal-category-badge');
+            badge.innerText = (node.category || '').toUpperCase();
+            
+            // Canvas Integration Box
+            const canvasAppBox = document.getElementById('modal-canvas-app');
+            canvasAppBox.innerHTML = `
+                <div class="font-semibold flex items-center gap-1.5 text-indigo-300">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Integración en Canvas LMS
+                </div>
+                <p class="leading-relaxed text-xs">${node.canvasApp || 'Configurable en módulos y tareas de Canvas.'}</p>
+            `;
+
+            // Examples List
+            const examplesList = document.getElementById('modal-examples');
+            examplesList.innerHTML = '';
+            if (node.examples && node.examples.length > 0) {
+                node.examples.forEach(ex => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-start gap-2 text-slate-300';
+                    li.innerHTML = `<i class="fa-solid fa-check text-emerald-400 mt-1 flex-shrink-0"></i><span>${ex}</span>`;
+                    examplesList.appendChild(li);
+                });
+            } else {
+                examplesList.innerHTML = '<li class="text-slate-500">No hay ejemplos registrados.</li>';
+            }
+
+            const modal = document.getElementById('node-modal');
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('node-modal').classList.add('hidden');
+        }
+
+        // VIEW SWITCHING
+        function switchView(viewName) {
+            currentView = viewName;
+            
+            document.getElementById('view-map').classList.add('hidden');
+            document.getElementById('view-cards').classList.add('hidden');
+            document.getElementById('view-canvas').classList.add('hidden');
+
+            const btnMap = document.getElementById('btn-view-map');
+            const btnCards = document.getElementById('btn-view-cards');
+            const btnCanvas = document.getElementById('btn-view-canvas');
+
+            if (btnMap) btnMap.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5';
+            if (btnCards) btnCards.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5';
+            if (btnCanvas) btnCanvas.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5';
+
+            // Mobile buttons highlight update
+            const mobMap = document.getElementById('btn-view-map-mob');
+            const mobCards = document.getElementById('btn-view-cards-mob');
+            const mobCanvas = document.getElementById('btn-view-canvas-mob');
+            if (mobMap) mobMap.className = 'p-1.5 rounded-lg text-xs text-slate-400';
+            if (mobCards) mobCards.className = 'p-1.5 rounded-lg text-xs text-slate-400';
+            if (mobCanvas) mobCanvas.className = 'p-1.5 rounded-lg text-xs text-slate-400';
+
+            if (viewName === 'map') {
+                document.getElementById('view-map').classList.remove('hidden');
+                if (btnMap) btnMap.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-all shadow-sm flex items-center gap-1.5';
+                if (mobMap) mobMap.className = 'p-1.5 rounded-lg text-xs bg-indigo-600 text-white';
+                renderMap();
+            } else if (viewName === 'cards') {
+                document.getElementById('view-cards').classList.remove('hidden');
+                if (btnCards) btnCards.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-all shadow-sm flex items-center gap-1.5';
+                if (mobCards) mobCards.className = 'p-1.5 rounded-lg text-xs bg-indigo-600 text-white';
+            } else if (viewName === 'canvas') {
+                document.getElementById('view-canvas').classList.remove('hidden');
+                if (btnCanvas) btnCanvas.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-all shadow-sm flex items-center gap-1.5';
+                if (mobCanvas) mobCanvas.className = 'p-1.5 rounded-lg text-xs bg-indigo-600 text-white';
+            }
+        }
+
+        // SEARCH AND FILTERS
+        function handleSearch(query) {
+            const clearBtn = document.getElementById('clear-search');
+            if (query.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            const cleanQuery = query.toLowerCase().trim();
+            const allNodes = document.querySelectorAll('.node-group');
+
+            allNodes.forEach(node => {
+                const text = node.textContent.toLowerCase();
+                if (cleanQuery === '' || text.includes(cleanQuery)) {
+                    node.style.opacity = '1';
+                    node.style.filter = 'none';
+                } else {
+                    node.style.opacity = '0.15';
+                    node.style.filter = 'grayscale(100%)';
+                }
+            });
+        }
+
+        function clearSearch() {
+            document.getElementById('map-search').value = '';
+            handleSearch('');
+        }
+
+        function filterCategory(cat, targetBtn) {
+            activeFilter = cat;
+            
+            // Highlight active button chip
+            document.querySelectorAll('.cat-chip').forEach(btn => {
+                btn.className = 'cat-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap';
+            });
+            if (targetBtn) {
+                targetBtn.className = 'cat-chip active px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white border border-indigo-500 transition whitespace-nowrap';
+            }
+
+            const allNodes = document.querySelectorAll('.node-group');
+            allNodes.forEach(node => {
+                if (cat === 'all' || node.classList.contains(`category-${cat}`)) {
+                    node.style.opacity = '1';
+                    node.style.filter = 'none';
+                } else {
+                    node.style.opacity = '0.15';
+                    node.style.filter = 'grayscale(100%)';
+                }
+            });
+        }
+
+        // HOTSPOT SIMULATOR DATA
+        const hotspotDetails = {
+            diagnostico: {
+                title: '1. Encuestas y Diagnóstico Inicial',
+                desc: 'Permite identificar los conocimientos previos del estudiante mediante cuestionarios diagnósticos no promediables y foros de indagación.',
+                tool: 'Herramienta Canvas: Evaluaciones (Quizzes) sin ponderación en el libro de calificaciones.'
+            },
+            modulos: {
+                title: '2. Módulos y Sílabo Interactivo',
+                desc: 'Organiza los contenidos conceptuales, procedimentales y actitudinales en secuencias lógicas de aprendizaje con prerrequisitos.',
+                tool: 'Herramienta Canvas: Módulos de Aprendizaje + Requisitos de Bloqueo Progresivo.'
+            },
+            rubricas: {
+                title: '3. Rúbricas Transparentes',
+                desc: 'Define objetivamente los criterios de evaluación (saber, saber hacer y ser) visibles para el estudiante antes de la entrega.',
+                tool: 'Herramienta Canvas: Rúbricas (Rubrics) asociadas a Tareas y Outcomes.'
+            },
+            recursos: {
+                title: '4. Recursos Multimedia LTI',
+                desc: 'Integra presentaciones interactivas, mapas mentales embed y videos interactivos de H5P directamente en las Páginas.',
+                tool: 'Herramienta Canvas: Integración LTI de Editor Enriquecido RCE + iFrames.'
+            },
+            feedback: {
+                title: '5. SpeedGrader y Retroalimentación',
+                desc: 'Proporciona comentarios continuos, formativos y oportunos en formato de voz, video o anotaciones escritas.',
+                tool: 'Herramienta Canvas: SpeedGrader con comentarios multimedia.'
+            },
+            ajustes: {
+                title: '6. Flexibilidad y Ajustes en Tiempo Real',
+                desc: 'Monitorea las estadísticas del grupo mediante Analytics para realizar ajustes en los tiempos y estrategias didácticas.',
+                tool: 'Herramienta Canvas: Analytics del Curso + Asignación Diferenciada.'
+            }
+        };
+
+        function selectHotspot(key) {
+            const data = hotspotDetails[key];
+            if (!data) return;
+
+            document.getElementById('hs-title').innerText = data.title;
+            document.getElementById('hs-desc').innerText = data.desc;
+            document.getElementById('hs-canvas-tool').innerHTML = `
+                <i class="fa-solid fa-wrench text-indigo-400"></i>
+                <span>${data.tool}</span>
+            `;
+        }
+
+        // COPY CANVAS EMBED HTML CODE
+        function copyEmbedCode() {
+            const embedSnippet = `<iframe src="${window.location.href}" width="100%" height="700" frameborder="0" allowfullscreen title="Mapa Conceptual Interactivo Planificación Canvas"></iframe>`;
+            
+            const dummy = document.createElement('textarea');
+            document.body.appendChild(dummy);
+            dummy.value = embedSnippet;
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+
+            const copyTextBtn = document.getElementById('copy-code-text');
+            copyTextBtn.innerText = '¡Código Copiado al Portapapeles!';
+            setTimeout(() => {
+                copyTextBtn.innerText = 'Copiar Código HTML Embed para Canvas';
+            }, 3000);
+        }
+
+        // FULLSCREEN TOGGLE
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
